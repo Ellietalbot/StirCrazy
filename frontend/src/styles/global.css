@@ -1,0 +1,28 @@
+:root {
+  --color-brown: #5d3a00;
+  --color-red: #aa422d;
+  --color-gold: #9b8816;
+  --color-blush: #efb0a1;
+  --color-cream: #eee0cb;
+
+  --color-banner: var(--color-red);
+  --color-nav: var(--color-brown);
+  --color-nav-text: #fff;
+  --color-text: var(--color-brown);
+  --color-bg: var(--color-cream);
+
+  --font-body: system-ui, "Segoe UI", Roboto, sans-serif;
+  --logo-height: 80px;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
