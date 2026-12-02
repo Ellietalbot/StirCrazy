@@ -1,16 +1,33 @@
+
 <script lang="ts">
   interface Props {
     placeholder?: string;
     label?: string;
+    onSearch?: (query: string) => void;
   }
 
   let {
     placeholder = "Search...",
-    label = "Search"
+    label = "Search",
+    onSearch
   }: Props = $props();
+
+  let searchQuery = $state("");
+
+  function handleInput(event: Event) {
+    const target = event.target as HTMLInputElement;
+    searchQuery = target.value;
+    onSearch?.(searchQuery);
+  }
+
+  function handleSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    onSearch?.(searchQuery);
+  }
 </script>
 
-<div class="search-container">
+
+<form class="search-container" onsubmit={handleSubmit}>
   <svg
     xmlns="http://www.w3.org/2000/svg"
     width="16"
@@ -22,13 +39,14 @@
   >
     <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
   </svg>
-
-  <input
-    type="search"
-    placeholder={placeholder}
-    aria-label={label}
-  />
-</div>
+<input
+  type="search"
+  placeholder={placeholder}
+  aria-label={label}
+  bind:value={searchQuery}
+  oninput={handleInput}
+/>
+</form>
 
 <style>
   .search-container {
