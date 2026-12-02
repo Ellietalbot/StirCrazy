@@ -1,38 +1,28 @@
 <script lang="ts">
-  const recipe = 
-    {
-      id: 1,
-      name: "Creamy Tuscan Chicken",
-      image: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=600",
-      tags: [{ name: "Dinner" }, { name: "Chicken" }]
-    };
-  const tags = recipe.tags;
+  import type { Recipe } from "../js/types.mjs";
+
+  type RecipeCardData = Pick<Recipe, "_id" | "name" | "picture" | "tags">;
+
+  let { recipe }: { recipe: RecipeCardData } = $props();
 </script>
 
 <li class="recipe-card">
-  <a href="/recipe/{recipe.id}/">
-    <img src={recipe.image} alt={recipe.name} />
+  <a href="/recipe/{recipe._id}/">
+    <img src={recipe.picture} alt={recipe.name} />
 
     <h2 class="recipe_name">{recipe.name}</h2>
 
     <div class="recipe-tags">
-      {#each tags as tag}
-        <span class="recipe-tag">{tag.name}</span>
+      {#each recipe.tags as tag}
+        <span class="recipe-tag">{tag}</span>
       {/each}
     </div>
   </a>
 </li>
 
 <style>
-    /* Recipe Cards */
 
-.recipe-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
-  padding: 1rem;
-  list-style: none;
-}
+
 
 .recipe-card {
   background-color: var(--light-grey);
