@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RecipeSearch from '../components/RecipeSearch.svelte';
+---
+
+<Layout>
+  <main>
+    <RecipeSearch client:load title="MyCB Recipes" />
+  </main>
+</Layout>
