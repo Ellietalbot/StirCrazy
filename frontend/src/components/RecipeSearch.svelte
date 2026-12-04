@@ -2,6 +2,7 @@
     import SearchBar from "../components/SearchBar.svelte";
     import RecipeCard from "../components/RecipeCard.svelte";
     import AddRecipeCard from "../components/AddRecipeCard.svelte";
+    import RecipeSortingControl from "../components/RecipeSortingControl.svelte";
 
     interface Props {
         title?: string;
@@ -10,50 +11,74 @@
     let { title = "Recipes" }: Props = $props();
 
     let searchQuery = $state("");
+    let sortOption = $state("newest");
+
+
 
     function handleSearch(query: string) {
         searchQuery = query;
     }
-
-
-  const recipes = [
-    {
-      _id: "1",
-      name: "Creamy Tuscan Chicken",
-      picture: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=600",
-      tags: ["Dinner", "Chicken"]
-    },
-    {
-      _id: "2",
-      name: "Spaghetti Carbonara",
-      picture: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=600",
-      tags: ["Dinner", "Pasta"]
-    },
-    {
-      _id: "3",
-      name: "Greek Salad",
-      picture: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600",
-      tags: ["Lunch", "Vegetarian"]
-    },
-    {
-      _id: "4",
-      name: "French Toast",
-      picture: "https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600",
-      tags: ["Breakfast", "Sweet"]
-    },
-    {
-      _id: "5",
-      name: "Chicken Tacos",
-      picture: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=600",
-      tags: ["Dinner", "Mexican"]
-    },
-    {
-      _id: "6",
-      name: "Blueberry Pancakes",
-      picture: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=600",
-      tags: ["Breakfast", "Sweet"]
+    function handleSort(option: string) {
+      sortOption = option;
     }
-  ];
+
+
+const recipes = [
+  {
+    _id: "1",
+    name: "Creamy Tuscan Chicken",
+    picture: "https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=600",
+    tags: ["Dinner", "Chicken"],
+    prepTime: 10,
+    cookTime: 25,
+    createdAt: "2026-12-01T12:00:00Z"
+  },
+  {
+    _id: "2",
+    name: "Spaghetti Carbonara",
+    picture: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=600",
+    tags: ["Dinner", "Pasta"],
+    prepTime: 15,
+    cookTime: 20,
+    createdAt: "2026-12-02T12:00:00Z"
+  },
+  {
+    _id: "3",
+    name: "Greek Salad",
+    picture: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600",
+    tags: ["Lunch", "Vegetarian"],
+    prepTime: 20,
+    cookTime: 0,
+    createdAt: "2026-12-03T12:00:00Z"
+  },
+  {
+    _id: "4",
+    name: "French Toast",
+    picture: "https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600",
+    tags: ["Breakfast", "Sweet"],
+    prepTime: 5,
+    cookTime: 10,
+    createdAt: "2026-11-28T12:00:00Z"
+  },
+  {
+    _id: "5",
+    name: "Chicken Tacos",
+    picture: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?w=600",
+    tags: ["Dinner", "Mexican"],
+    prepTime: 15,
+    cookTime: 30,
+    createdAt: "2026-11-29T12:00:00Z"
+  },
+  {
+    _id: "6",
+    name: "Blueberry Pancakes",
+    picture: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=600",
+    tags: ["Breakfast", "Sweet"],
+    prepTime: 10,
+    cookTime: 15,
+    createdAt: "2026-11-30T12:00:00Z"
+  }
+];
 
 
 let filteredRecipes = $derived(
@@ -64,28 +89,56 @@ let filteredRecipes = $derived(
     )
   )
 );
+let sortedRecipes = $derived.by(() => {
+  return [...filteredRecipes].sort((a, b) => {
+    switch (sortOption) {
+      case "prep":
+        return a.prepTime - b.prepTime;
+
+      case "cook":
+        return a.cookTime - b.cookTime;
+
+      case "total":
+        return (
+          (a.prepTime + a.cookTime) -
+          (b.prepTime + b.cookTime)
+        );
+
+      case "newest":
+        return (
+          new Date(b.createdAt).getTime() -
+          new Date(a.createdAt).getTime()
+        );
+
+      default:
+        return 0;
+    }
+  });
+});
 </script>
 
 <div class="recipes-page">
   <h1>{title}</h1>
 
-  <div class="recipe-controls">
-    <div class="search-wrapper">
-      <SearchBar
-        placeholder="Search recipes..."
-        label="Search recipes"
-        onSearch={handleSearch}
-      />
-    </div>
+<div class="recipe-controls">
+  <div class="search-wrapper">
+    <SearchBar
+      placeholder="Search recipes..."
+      label="Search recipes"
+      onSearch={handleSearch}
+    />
   </div>
 
-  <ul class="recipe-list">
-    <AddRecipeCard />
+  <RecipeSortingControl onSort={handleSort} />
+</div>
 
-    {#each filteredRecipes as recipe (recipe._id)}
-      <RecipeCard {recipe} />
-    {/each}
-  </ul>
+<ul class="recipe-list">
+  <AddRecipeCard />
+
+  {#each sortedRecipes as recipe (recipe._id)}
+    <RecipeCard {recipe} />
+  {/each}
+</ul>
 
   {#if filteredRecipes.length === 0}
     <p class="no-results">
