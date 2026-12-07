@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { onMount } from "svelte";
     import SearchBar from "../components/SearchBar.svelte";
     import RecipeCard from "../components/RecipeCard.svelte";
     import AddRecipeCard from "../components/AddRecipeCard.svelte";
@@ -12,6 +13,32 @@
 
     let searchQuery = $state("");
     let sortOption = $state("newest");
+    let backendRecipes = $state<unknown[]>([]);
+
+    async function loadBackendRecipes() {
+      const apiBase = (import.meta.env.PUBLIC_API_BASE ?? "http://localhost:3000/api/v1")
+        .replace(/\/+$/, "");
+
+      try {
+        const response = await fetch(`${apiBase}/recipes`);
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`);
+        }
+
+        const data: unknown = await response.json();
+        if (!Array.isArray(data)) {
+          throw new Error("The recipes endpoint did not return an array.");
+        }
+
+        backendRecipes = data;
+      } catch (error) {
+        console.error("Failed to load recipes from the backend:", error);
+      }
+    }
+
+    onMount(() => {
+      void loadBackendRecipes();
+    });
 
 
 
