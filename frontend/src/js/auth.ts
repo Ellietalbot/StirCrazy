@@ -1,23 +1,8 @@
+import type { AuthResponse, AuthenticatedUser } from "./types.mjs";
+
 const authTokenKey = "stircrazy.authToken";
 const apiBase = (import.meta.env.PUBLIC_API_BASE ?? "http://localhost:3000/api/v1")
   .replace(/\/+$/, "");
-
-export interface AuthUser {
-  userId: string;
-  username: string;
-}
-
-interface PublicUser {
-  _id: string;
-  username: string;
-  email: string;
-}
-
-interface AuthResponse {
-  token: string;
-  tokenType: "Bearer";
-  user: PublicUser;
-}
 
 class ApiError extends Error {
   constructor(
@@ -74,6 +59,7 @@ function parseAuthResponse(payload: unknown): AuthResponse {
     !isRecord(payload) ||
     typeof payload.token !== "string" ||
     payload.tokenType !== "Bearer" ||
+    typeof payload.expiresAt !== "string" ||
     !isRecord(payload.user) ||
     typeof payload.user._id !== "string" ||
     typeof payload.user.username !== "string" ||
@@ -84,6 +70,7 @@ function parseAuthResponse(payload: unknown): AuthResponse {
   return {
     token: payload.token,
     tokenType: "Bearer",
+    expiresAt: payload.expiresAt,
     user: {
       _id: payload.user._id,
       username: payload.user.username,
@@ -95,7 +82,7 @@ function parseAuthResponse(payload: unknown): AuthResponse {
 async function authenticate(
   path: "/auth/login" | "/auth/register",
   credentials: Record<string, string>,
-): Promise<void> {
+): Promise<AuthResponse> {
   const response = await request(path, {
     method: "POST",
     body: JSON.stringify(credentials),
@@ -103,9 +90,10 @@ async function authenticate(
   const payload: unknown = await response.json();
   const authResponse = parseAuthResponse(payload);
   window.sessionStorage.setItem(authTokenKey, authResponse.token);
+  return authResponse;
 }
 
-export function login(email: string, password: string): Promise<void> {
+export function login(email: string, password: string): Promise<AuthResponse> {
   return authenticate("/auth/login", { email, password });
 }
 
@@ -113,11 +101,11 @@ export function register(
   username: string,
   email: string,
   password: string,
-): Promise<void> {
+): Promise<AuthResponse> {
   return authenticate("/auth/register", { username, email, password });
 }
 
-export async function getCurrentUser(): Promise<AuthUser | null> {
+export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
   const token = window.sessionStorage.getItem(authTokenKey);
   if (!token) {
     return null;

@@ -4,6 +4,8 @@
     import RecipeCard from "../components/RecipeCard.svelte";
     import AddRecipeCard from "../components/AddRecipeCard.svelte";
     import RecipeSortingControl from "../components/RecipeSortingControl.svelte";
+    import type { RecipePreview, RecipeResponse } from "../js/types.mjs";
+    import { parseRecipeResponseArray } from "../js/recipe-utils.js";
 
     interface Props {
         title?: string;
@@ -13,7 +15,7 @@
 
     let searchQuery = $state("");
     let sortOption = $state("newest");
-    let backendRecipes = $state<unknown[]>([]);
+    let backendRecipes = $state<RecipeResponse[]>([]);
 
     async function loadBackendRecipes() {
       const apiBase = (import.meta.env.PUBLIC_API_BASE ?? "http://localhost:3000/api/v1")
@@ -26,11 +28,7 @@
         }
 
         const data: unknown = await response.json();
-        if (!Array.isArray(data)) {
-          throw new Error("The recipes endpoint did not return an array.");
-        }
-
-        backendRecipes = data;
+        backendRecipes = parseRecipeResponseArray(data);
       } catch (error) {
         console.error("Failed to load recipes from the backend:", error);
       }
@@ -50,7 +48,7 @@
     }
 
 
-const recipes = [
+const recipes: RecipePreview[] = [
   {
     _id: "1",
     name: "Creamy Tuscan Chicken",
