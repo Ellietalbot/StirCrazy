@@ -1,36 +1,37 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { getCurrentUser, logout } from "../js/auth";
 
   type Props = {
     siteName: string;
     logoSrc: string;
-    apiBase?: string;
-    mePath?: string;
-    nameField?: string;
   };
 
-  let {
-    siteName,
-    logoSrc,
-    apiBase = import.meta.env.PUBLIC_API_BASE ?? "http://localhost:3000/api/v1",
-    mePath = "/users/me",
-    nameField = "name"
-  }: Props = $props();
+  let { siteName, logoSrc }: Props = $props();
 
   let userName: string | null = $state(null);
   let loggedIn = $derived(userName !== null);
+  let logoutError = $state("");
 
-  onMount(async () => {
-    try {
-      const res = await fetch(`${apiBase}${mePath}`, { credentials: "include" });
-      if (res.ok) {
-        const data = await res.json();
-        userName = data[nameField] ?? null;
-      }
-    } catch {
-      userName = null;
-    }
+  onMount(() => {
+    void getCurrentUser()
+      .then((user) => {
+        userName = user?.username ?? null;
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to check the current login:", error);
+      });
   });
+
+  async function handleLogout() {
+    logoutError = "";
+    try {
+      await logout();
+      window.location.assign("/");
+    } catch (error) {
+      logoutError = error instanceof Error ? error.message : "Could not log out.";
+    }
+  }
 </script>
 
 <header class="site-header">
@@ -46,10 +47,15 @@
       {#if loggedIn}
         <li><a href="/mycb">MyCB</a></li>
         <li><span class="user-name">{userName}</span></li>
+        <li><button type="button" onclick={handleLogout}>Log out</button></li>
       {:else}
         <li><a href="/login">Login</a></li>
+        <li><a href="/register">Register</a></li>
       {/if}
     </ul>
+    {#if logoutError}
+      <p class="auth-error" role="alert">{logoutError}</p>
+    {/if}
   </nav>
 </header>
 
@@ -95,7 +101,28 @@ nav ul {
     text-decoration: underline;
   }
 
+  nav button {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--color-nav-text, #fff);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  nav button:hover,
+  nav button:focus-visible {
+    text-decoration: underline;
+  }
+
   .user-name {
     font-weight: 700;
+  }
+
+  .auth-error {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    color: #fff;
+    text-align: center;
   }
 </style>

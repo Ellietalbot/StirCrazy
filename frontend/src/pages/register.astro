@@ -1,0 +1,10 @@
+---
+import AuthForm from "../components/AuthForm.svelte";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout>
+  <main>
+    <AuthForm client:load mode="register" />
+  </main>
+</Layout>
