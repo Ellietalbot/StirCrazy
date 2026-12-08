@@ -1,9 +1,9 @@
 <li class="add-recipe-card">
-  <button type="button">
+  <a href="/recipes/new">
     <span class="add-icon" aria-hidden="true">+</span>
     <span class="add-title">Add Recipe</span>
     <span class="add-description">Create a new recipe</span>
-  </button>
+  </a>
 </li>
 
 <style>
@@ -13,7 +13,8 @@
     list-style: none;
   }
 
-  button {
+  a {
+    text-decoration: none;
     display: flex;
     flex: 1;
     flex-direction: column;
