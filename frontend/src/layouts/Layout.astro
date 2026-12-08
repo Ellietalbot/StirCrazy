@@ -1,8 +1,10 @@
 ---
 import Header from "../components/Header.svelte";
+import Footer from '../components/Footer.astro';
 import "../styles/global.css";
 ---
 
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -11,7 +13,22 @@ import "../styles/global.css";
   </head>
   <body>
     <Header client:load siteName="StirCrazy" logoSrc="images/logo/banner.PNG" />
-    <slot />
+    <main>
+      <slot />
+    </main>
+    <Footer />
   </body>
 </html>
 
+<style is:global>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    flex: 1;
+  }
+</style>

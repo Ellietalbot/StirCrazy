@@ -1,3 +1,9 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 :root {
   --color-brown: #5d3a00;
   --color-red: #aa422d;
@@ -15,14 +21,237 @@
   --logo-height: 80px;
 }
 
+/* ---------- Base + sticky footer ---------- */
 body {
   margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-body);
   color: var(--color-text);
   background: var(--color-bg);
 }
 
+main {
+  flex: 1;
+}
+
 img {
   max-width: 100%;
   display: block;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  margin-top: var(--header-top-gap, 1.5rem);
+}
+
+.site-header .banner {
+  background: var(--color-banner);
+  padding: 3rem 1rem 2rem;
+}
+
+.site-header .banner img {
+  display: block;
+  margin: 0 auto;
+  height: var(--banner-height, 10rem);
+}
+
+.site-header nav {
+  background: var(--color-nav);
+}
+
+.site-header nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 1rem;
+}
+
+.site-header nav li {
+  padding: 0.5rem 0;
+}
+
+.site-header nav a,
+.site-header .user-name {
+  color: var(--color-nav-text);
+  text-decoration: none;
+}
+
+.site-header nav a:hover,
+.site-header nav a:focus-visible {
+  text-decoration: underline;
+}
+
+.site-header nav button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--color-nav-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-header nav button:hover,
+.site-header nav button:focus-visible {
+  text-decoration: underline;
+}
+
+.site-header .user-name {
+  font-weight: 700;
+}
+
+.site-header .auth-error {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  color: #fff;
+  text-align: center;
+}
+
+/* ---------- Recipe carousel ---------- */
+.carousel {
+  position: relative;
+  overflow: hidden;
+  max-width: 900px;
+  margin: 2rem auto;
+}
+
+.carousel .track {
+  display: flex;
+  transition: transform 0.5s ease;
+}
+
+.carousel .slide {
+  flex: 0 0 100%;
+  position: relative;
+  color: #fff;
+  text-decoration: none;
+}
+
+.carousel .slide img {
+  width: 100%;
+  height: clamp(220px, 50vw, 400px);
+  object-fit: cover;
+  display: block;
+}
+
+.carousel .caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1.5rem 1.5rem 2.5rem;
+  background: var(--color-banner);
+}
+
+.carousel .caption h2 {
+  margin: 0 0 0.25rem;
+}
+
+.carousel .caption p {
+  margin: 0;
+}
+
+.carousel .arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  color: #fff;
+  border: none;
+  font-size: 2rem;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.carousel .left {
+  left: 0.5rem;
+}
+
+.carousel .right {
+  right: 0.5rem;
+}
+
+.carousel .dots {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.carousel .dots button {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  padding: 0;
+}
+
+.carousel .dots button.active {
+  background: #fff;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 2rem 1rem;
+  text-align: center;
+  background: #222;
+  color: #fff;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.site-footer a {
+  color: inherit;
+}
+
+/* ---------- Responsive: phones ---------- */
+@media (max-width: 600px) {
+  .site-header .banner {
+    padding: 1.5rem 1rem 1rem;
+  }
+
+  .site-header .banner img {
+    height: 5rem;
+  }
+
+  .site-header nav ul {
+    gap: 0.25rem 1.25rem;
+  }
+
+  .carousel .caption {
+    padding: 1rem 1rem 2.5rem;
+  }
+
+  .carousel .caption h2 {
+    font-size: 1.1rem;
+  }
+
+  .carousel .caption p {
+    font-size: 0.85rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .carousel .arrow {
+    font-size: 1.5rem;
+    padding: 0.25rem 0.5rem;
+  }
 }

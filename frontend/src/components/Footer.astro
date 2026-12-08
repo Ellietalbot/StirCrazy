@@ -1,0 +1,30 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer>
+  <p>&copy; {year} Stir Crazy</p>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/menu">Menu</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</footer>
+
+<style>
+  footer {
+    padding: 2rem 1rem;
+    text-align: center;
+    background: #222;
+    color: #fff;
+  }
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+  a {
+    color: inherit;
+  }
+</style>
