@@ -36,9 +36,7 @@
 
 <header class="site-header">
   <div class="banner">
-    <h1>
-      <a href="/"><img src={logoSrc} alt={siteName} /></a>
-    </h1>
+    <a href="/"><img src={logoSrc} alt={siteName} /></a>
   </div>
 
   <nav aria-label="Main">
@@ -72,15 +70,10 @@
   padding: 3rem 1rem 2rem;
 }
 
-  .banner h1 {
-    margin: 0;
-  }
-
   .banner img {
     display: block;
     margin: 0 auto;
-    height: var(--logo-height, 80px);
-    width: auto;
+    height: var(--banner-height, 10rem);
   }
 
   nav {

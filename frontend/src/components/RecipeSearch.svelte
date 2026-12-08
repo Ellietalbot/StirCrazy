@@ -28,6 +28,9 @@
         }
 
         const data: unknown = await response.json();
+        if (!Array.isArray(data)) {
+          throw new Error("The recipes endpoint did not return an array.");
+        }
         backendRecipes = parseRecipeResponseArray(data);
       } catch (error) {
         console.error("Failed to load recipes from the backend:", error);
