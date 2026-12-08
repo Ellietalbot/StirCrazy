@@ -1,8 +1,14 @@
 import type { AuthResponse, AuthenticatedUser } from "./types.mjs";
 
 const authTokenKey = "stircrazy.authToken";
-const apiBase = (import.meta.env.PUBLIC_API_BASE ?? "http://localhost:3000/api/v1")
-  .replace(/\/+$/, "");
+
+function getApiBase(): string {
+  const configuredApiBase = import.meta.env.PUBLIC_API_BASE?.trim();
+  if (!configuredApiBase) {
+    throw new Error("PUBLIC_API_BASE must be set in the frontend environment.");
+  }
+  return configuredApiBase.replace(/\/+$/, "");
+}
 
 class ApiError extends Error {
   constructor(
@@ -41,7 +47,7 @@ async function request(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${apiBase}${path}`, { ...init, headers });
+  const response = await fetch(`${getApiBase()}${path}`, { ...init, headers });
   if (!response.ok) {
     let payload: unknown;
     try {
