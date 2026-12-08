@@ -18,10 +18,12 @@
     let backendRecipes = $state<RecipeResponse[]>([]);
 
     async function loadBackendRecipes() {
-      const apiBase = (import.meta.env.PUBLIC_API_BASE ?? "http://localhost:3000/api/v1")
-        .replace(/\/+$/, "");
-
       try {
+        const configuredApiBase = import.meta.env.PUBLIC_API_BASE?.trim();
+        if (!configuredApiBase) {
+          throw new Error("PUBLIC_API_BASE must be set in the frontend environment.");
+        }
+        const apiBase = configuredApiBase.replace(/\/+$/, "");
         const response = await fetch(`${apiBase}/recipes`);
         if (!response.ok) {
           throw new Error(`Request failed with status ${response.status}`);
