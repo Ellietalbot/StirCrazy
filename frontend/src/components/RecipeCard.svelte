@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { Recipe } from "../js/types.mjs";
+  import type { RecipePreview } from "../js/types.mjs";
 
-  type RecipeCardData = Pick<Recipe, "_id" | "name" | "picture" | "tags">;
+  type RecipeCardData = Pick<RecipePreview, "_id" | "name" | "picture" | "tags">;
 
   let { recipe }: { recipe: RecipeCardData } = $props();
 </script>
