@@ -59,7 +59,7 @@
   </nav>
 </header>
 
-<!-- <style>
+<style>
 
 .site-header {
   margin-top: var(--header-top-gap, 1.5rem);
@@ -125,4 +125,4 @@ nav ul {
     color: #fff;
     text-align: center;
   }
-</style> -->
+</style>
