@@ -10,7 +10,7 @@ function getApiBase(): string {
   return configuredApiBase.replace(/\/+$/, "");
 }
 
-class ApiError extends Error {
+export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
@@ -145,4 +145,10 @@ export async function logout(): Promise<void> {
 
   await request("/auth/logout", { method: "POST" }, token);
   window.sessionStorage.removeItem(authTokenKey);
+}
+
+
+export function apiRequest(path: string, init: RequestInit = {}): Promise<Response> {
+  const token = window.sessionStorage.getItem(authTokenKey) ?? undefined;
+  return request(path, init, token);
 }
