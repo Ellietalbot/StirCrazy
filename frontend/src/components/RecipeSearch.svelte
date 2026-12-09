@@ -7,12 +7,15 @@
   import RecipeSortingControl from "../components/RecipeSortingControl.svelte";
   import type { RecipeResponse, Tag } from "../js/types.mjs";
   import { parseRecipeResponseArray } from "../js/recipe-utils.js";
+  import { apiRequest } from "../js/auth.js";
 
   interface Props {
     title?: string;
+    list?: "all" | "favorites";
   }
 
-  let { title = "Recipes" }: Props = $props();
+  let { title = "Recipes", list = "all" }: Props = $props();
+
 
   let searchQuery = $state("");
   let sortOption = $state("newest");
@@ -22,22 +25,10 @@
   let isLoading = $state(true);
 
   async function loadBackendRecipes() {
+    const path = list === "favorites" ? "/mycb" : "/recipes";
+
     try {
-      const configuredApiBase = import.meta.env.PUBLIC_API_BASE?.trim();
-
-      if (!configuredApiBase) {
-        throw new Error(
-          "PUBLIC_API_BASE must be set in the frontend environment."
-        );
-      }
-
-      const apiBase = configuredApiBase.replace(/\/+$/, "");
-      const response = await fetch(`${apiBase}/recipes`);
-
-      if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-      }
-
+      const response = await apiRequest(path);
       const data: unknown = await response.json();
 
       if (!Array.isArray(data)) {
