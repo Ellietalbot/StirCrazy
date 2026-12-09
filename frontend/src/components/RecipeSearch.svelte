@@ -5,7 +5,7 @@
   import RecipeCard from "../components/RecipeCard.svelte";
   import AddRecipeCard from "../components/AddRecipeCard.svelte";
   import RecipeSortingControl from "../components/RecipeSortingControl.svelte";
-  import type { RecipeResponse } from "../js/types.mjs";
+  import type { RecipeResponse, Tag } from "../js/types.mjs";
   import { parseRecipeResponseArray } from "../js/recipe-utils.js";
 
   interface Props {
@@ -16,6 +16,8 @@
 
   let searchQuery = $state("");
   let sortOption = $state("newest");
+  let selectedTags = $state<Tag[]>([]);
+
   let backendRecipes = $state<RecipeResponse[]>([]);
   let isLoading = $state(true);
 
@@ -62,21 +64,55 @@
     sortOption = option;
   }
 
-  // Filter recipes by name and tag
-  let filteredRecipes = $derived(
-    backendRecipes.filter((recipe) => {
-      const query = searchQuery.toLowerCase();
+  function handleFilter(tags: Tag[]) {
+    selectedTags = tags;
+  }
 
-      return (
-        recipe.name.toLowerCase().includes(query) ||
-        recipe.tags.some((tag) =>
-          tag.name.toLowerCase().includes(query)
-        )
-      );
-    })
+  // Collect unique tags from all recipes
+  let availableTags = $derived(
+    backendRecipes
+      .flatMap(recipe => recipe.tags ?? [])
+      .filter((tag, index, self) =>
+        self.findIndex(t =>
+          t.name === tag.name &&
+          t.tagType === tag.tagType
+        ) === index
+      )
   );
 
-  // Sort recipes
+  // Filter recipes by search query and selected tag
+let filteredRecipes = $derived.by(() => {
+  const query = searchQuery.toLowerCase().trim();
+
+  const selectedTypes = [
+    ...new Set(selectedTags.map(tag => tag.tagType))
+  ];
+
+  return backendRecipes.filter(recipe => {
+    const tags = recipe.tags ?? [];
+
+    const matchesSearch =
+      recipe.name.toLowerCase().includes(query) ||
+      tags.some(tag =>
+        tag.name.toLowerCase().includes(query)
+      );
+
+    const matchesTags = selectedTypes.every(type =>
+      selectedTags
+        .filter(selected => selected.tagType === type)
+        .some(selected =>
+          tags.some(tag =>
+            tag.name === selected.name &&
+            tag.tagType === selected.tagType
+          )
+        )
+    );
+
+    return matchesSearch && matchesTags;
+  });
+});
+
+  // Sort filtered recipes
   let sortedRecipes = $derived.by(() => {
     return [...filteredRecipes].sort((a, b) => {
       switch (sortOption) {
@@ -114,7 +150,11 @@
       />
     </div>
 
-    <RecipeSortingControl onSort={handleSort} />
+    <RecipeSortingControl
+      availableTags={availableTags}
+      onSort={handleSort}
+      onFilter={handleFilter}
+    />
   </div>
 
   {#if isLoading}
@@ -123,14 +163,14 @@
     <ul class="recipe-list">
       <AddRecipeCard />
 
-      {#each sortedRecipes as recipe (recipe._id)}
-        <RecipeCard {recipe} />
+      {#each sortedRecipes as recipe}
+        <RecipeCard recipe={recipe} />
       {/each}
     </ul>
 
-    {#if filteredRecipes.length === 0}
+    {#if sortedRecipes.length === 0}
       <p class="no-results">
-        No recipes found. Try another search!
+        No recipes found. Try another search or filter!
       </p>
     {/if}
   {/if}
