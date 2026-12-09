@@ -44,6 +44,13 @@
   let imageFailed = $state(false);
   let errorBox: HTMLDivElement | undefined = $state();
 
+  // ---- Delete (edit mode only) ----
+  const DELETE_PHRASE = "i want to delete";
+  let deleteConfirmText = $state("");
+  let deleting = $state(false);
+  let deleteError = $state("");
+  let canDelete = $derived(deleteConfirmText.trim().toLowerCase() === DELETE_PHRASE);
+
   let isEdit = $derived(mode === "edit");
   let totalMinutes = $derived((prepTimeMinutes ?? 0) + (cookTimeMinutes ?? 0));
   let imageLooksValid = $derived(/^https?:\/\/\S+$/i.test(image.trim()));
@@ -180,6 +187,25 @@
   }
 
   // ---- Submit: POST to create, PUT to update ----
+  async function handleDelete() {
+    if (!canDelete || !recipeId) return;
+    deleteError = "";
+    deleting = true;
+    try {
+      await apiRequest(`/recipes/${encodeURIComponent(recipeId)}`, { method: "DELETE" });
+      window.location.assign("/mycb");
+    } catch (error) {
+      if (error instanceof ApiError) {
+        deleteError =
+          error.status === 401 ? "Your login has expired. Please log in again, then try again." : error.message;
+      } else {
+        deleteError = "Couldn't reach the server. Make sure it's running, then try again.";
+      }
+    } finally {
+      deleting = false;
+    }
+  }
+
   async function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
 
@@ -382,6 +408,24 @@
         </button>
       </div>
     </form>
+
+    {#if isEdit}
+      <section class="delete-zone" aria-labelledby="delete-heading">
+        <h2 id="delete-heading">Delete this recipe</h2>
+        <p>This permanently removes the recipe. It can't be undone.</p>
+        <label for="delete-confirm">
+          Type <strong>{DELETE_PHRASE}</strong> to confirm
+        </label>
+        <input id="delete-confirm" type="text" autocomplete="off" bind:value={deleteConfirmText}
+          placeholder={DELETE_PHRASE} />
+        {#if deleteError}
+          <p class="delete-error" role="alert">{deleteError}</p>
+        {/if}
+        <button type="button" class="danger-btn" onclick={handleDelete} disabled={!canDelete || deleting}>
+          {deleting ? "Deleting..." : "Delete recipe"}
+        </button>
+      </section>
+    {/if}
   {/if}
 </section>
 
@@ -424,15 +468,16 @@
     min-width: 0;
   }
 
-legend {
-  float: left;
-  width: 100%;
-  padding: 0;
-  margin: 0 0 0.25rem;
-  font-family: var(--font-headline, Georgia, serif);
-  font-weight: 700;
-  font-size: 1.2rem;
-}
+  /* float pulls the legend off the border and back inside the box */
+  legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 0.25rem;
+    font-family: var(--font-headline, Georgia, serif);
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
 
   label {
     font-weight: 600;
@@ -674,6 +719,51 @@ legend {
   .error-box:focus {
     outline: 2px solid var(--red);
     outline-offset: 2px;
+  }
+
+  .delete-zone {
+    margin-top: 2.5rem;
+    padding: 1rem 1.25rem 1.25rem;
+    border: 2px solid var(--red);
+    border-radius: 14px;
+    background: #fdeeea;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .delete-zone h2 {
+    margin: 0;
+    font-family: var(--font-headline, Georgia, serif);
+    font-size: 1.2rem;
+    color: var(--red);
+  }
+
+  .delete-zone p {
+    margin: 0;
+  }
+
+  .delete-zone label {
+    font-weight: 400;
+  }
+
+  .delete-error {
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  .danger-btn {
+    align-self: flex-start;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.65rem 1.25rem;
+    font-weight: 700;
+  }
+
+  .danger-btn:hover:not(:disabled) {
+    background: var(--brown);
   }
 
   .error-box p,
