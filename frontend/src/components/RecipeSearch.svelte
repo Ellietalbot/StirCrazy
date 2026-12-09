@@ -155,7 +155,7 @@ let filteredRecipes = $derived.by(() => {
       <AddRecipeCard />
 
       {#each sortedRecipes as recipe}
-        <RecipeCard recipe={recipe} />
+        <RecipeCard recipe={recipe} canSave={list === "all"} />
       {/each}
     </ul>
 
