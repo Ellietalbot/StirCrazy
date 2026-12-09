@@ -56,13 +56,3 @@ export interface AuthResponse {
   expiresAt: string;
   user: PublicUser;
 }
-
-export interface RecipePreview {
-  _id: string;
-  name: string;
-  picture: string;
-  tags: string[];
-  prepTime: number;
-  cookTime: number;
-  createdAt: string;
-}
