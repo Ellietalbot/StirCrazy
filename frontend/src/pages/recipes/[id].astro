@@ -1,0 +1,16 @@
+---
+import { Layout } from "../../layouts/Layout.astro";
+import { type CollectionEntry, getCollection } from "astro:content";
+import type { Recipe } from "../../js/types.mts";
+// map though all products to create a page for each one
+export async function getStaticPaths() {
+  const recipes = await getCollection("recipes");
+
+  return recipes.map((recipe:Recipe) => ({
+    params: { id: recipe._id },
+    props: recipe
+   }));
+}
+
+type Props = CollectionEntry<"recipes">;
+---
