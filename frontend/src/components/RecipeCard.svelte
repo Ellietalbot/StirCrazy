@@ -1,13 +1,33 @@
 
 <script lang="ts">
   import type { RecipeResponse } from "../js/types.mjs";
+  import { addToCookbook } from "../js/cookbook.js";
+  import { ApiError } from "../js/auth.js";
 
   type RecipeCardData = Pick<
     RecipeResponse,
     "_id" | "name" | "image" | "tags"
   >;
 
-  let { recipe }: { recipe: RecipeCardData } = $props();
+
+  let { recipe, canSave = false }: { recipe: RecipeCardData; canSave?: boolean } = $props();
+
+  let status = $state<"idle" | "saving" | "saved" | "error">("idle");
+
+  async function handleSave() {
+    status = "saving";
+    try {
+      await addToCookbook(recipe._id);
+      status = "saved";
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        window.location.assign("/login");
+        return;
+      }
+      console.error("Failed to add to cookbook:", error);
+      status = "error";
+    }
+  }
 </script>
 
 <li class="recipe-card">
@@ -25,6 +45,19 @@
       {/each}
     </div>
   </a>
+    {#if canSave}
+    <button
+      class="save-button"
+      onclick={handleSave}
+      disabled={status === "saving" || status === "saved"}
+    >
+      {#if status === "saved"}Saved to MyCB ✓
+      {:else if status === "saving"}Saving…
+      {:else if status === "error"}Try again
+      {:else}Add to MyCB{/if}
+    </button>
+  {/if}
+
 </li>
 
 <style>
@@ -84,4 +117,49 @@
     border-radius: 20px;
     text-transform: capitalize;
   }
+      .save-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: calc(100% - 2rem);
+    margin: 0 1rem 1rem;
+    padding: 0.7rem 1rem;
+    border: 2px solid var(--color-brown);
+    border-radius: 999px;
+    background-color: var(--color-brown);
+    color: var(--color-cream);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(93, 58, 0, 0.2);
+    transition: background-color 0.2s ease, border-color 0.2s ease,
+      transform 0.1s ease, box-shadow 0.2s ease;
+  }
+
+  .save-button:hover:not(:disabled) {
+    background-color: var(--color-red);
+    border-color: var(--color-red);
+    box-shadow: 0 4px 10px rgba(170, 66, 45, 0.3);
+  }
+
+  .save-button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .save-button:focus-visible {
+    outline: 3px solid var(--color-blush);
+    outline-offset: 2px;
+  }
+
+  .save-button:disabled {
+    background-color: transparent;
+    border-color: var(--color-gold);
+    color: var(--color-gold);
+    box-shadow: none;
+    cursor: default;
+  }
 </style>
+
