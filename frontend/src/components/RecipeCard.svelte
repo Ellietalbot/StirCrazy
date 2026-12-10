@@ -1,8 +1,8 @@
 
 <script lang="ts">
   import type { RecipeResponse } from "../js/types.mjs";
-  import { addToCookbook } from "../js/cookbook.js";
   import { ApiError } from "../js/auth.js";
+  import { addToCookbook, removeFromCookbook } from "../js/cookbook.js";
 
   type RecipeCardData = Pick<
     RecipeResponse,
@@ -10,7 +10,17 @@
   >;
 
 
-  let { recipe, canSave = false }: { recipe: RecipeCardData; canSave?: boolean } = $props();
+  let {
+    recipe,
+    canSave = false,
+    canRemove = false,
+    onRemoved,
+  }: {
+    recipe: RecipeCardData;
+    canSave?: boolean;
+    canRemove?: boolean;
+    onRemoved?: (id: string) => void;
+  } = $props();
 
   let status = $state<"idle" | "saving" | "saved" | "error">("idle");
 
@@ -25,6 +35,21 @@
         return;
       }
       console.error("Failed to add to cookbook:", error);
+      status = "error";
+    }
+  }
+
+  async function handleRemove() {
+    status = "saving";
+    try {
+      await removeFromCookbook(recipe._id);
+      onRemoved?.(recipe._id);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        window.location.assign("/login");
+        return;
+      }
+      console.error("Failed to remove from cookbook:", error);
       status = "error";
     }
   }
@@ -55,6 +80,17 @@
       {:else if status === "saving"}Saving…
       {:else if status === "error"}Try again
       {:else}Add to MyCB{/if}
+    </button>
+  {/if}
+    {#if canRemove}
+    <button
+      class="save-button remove-button"
+      onclick={handleRemove}
+      disabled={status === "saving"}
+    >
+      {#if status === "saving"}Removing…
+      {:else if status === "error"}Try again
+      {:else}Remove from MyCB{/if}
     </button>
   {/if}
 
@@ -160,6 +196,17 @@
     color: var(--color-gold);
     box-shadow: none;
     cursor: default;
+  }
+    .remove-button {
+    background-color: transparent;
+    border-color: var(--color-red);
+    color: var(--color-red);
+    box-shadow: none;
+  }
+
+  .remove-button:hover:not(:disabled) {
+    background-color: var(--color-red);
+    color: var(--color-cream);
   }
 </style>
 
