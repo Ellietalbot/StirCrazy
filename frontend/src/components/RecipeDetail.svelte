@@ -1,6 +1,6 @@
 <script lang="ts">
   import { isTemplateExpression } from "typescript";
-  import { apiRequest } from "../js/auth";
+  import { apiRequest, getCurrentUser } from "../js/auth";
   import type { RecipeResponse } from "../js/types.mts";
   import {
     formatTimeInHoursAndMinutes,
@@ -14,6 +14,7 @@
   let recipe = $state<RecipeResponse | null>(null);
   let error = $state<string | null>(null);
   let loading = $state(true);
+  let currentUserId = $state<string | null>(null);
   let scaleFactor = $state<0.5 | 1 | 2>(1);
   let scaledRecipe = $derived(
     recipe ? scaleRecipe(recipe, recipe.servings * scaleFactor) : null,
@@ -32,6 +33,8 @@
         }
 
         recipe = data;
+        const user = await getCurrentUser().catch(() => null);
+        currentUserId = user?.userId ?? null;
       } catch (err) {
         error = err instanceof Error ? err.message : "Could not load recipe.";
       } finally {
@@ -54,6 +57,11 @@
             <li>{tag.name}</li>
           {/each}
         </ul>
+      {/if}
+      {#if currentUserId && currentUserId === recipe.authorId}
+        <a class="edit-link" href={`/recipe/edit?id=${encodeURIComponent(recipe._id)}`}>
+          Edit recipe
+        </a>
       {/if}
     </header>
 
@@ -294,6 +302,26 @@
     font-weight: 700;
   }
 
+  .edit-link {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    background: var(--color-red);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .edit-link:hover {
+    background: var(--color-brown);
+  }
+
+  .edit-link:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
   @media (max-width: 600px) {
     .recipe-detail {
       width: calc(100% - 1.5rem);
@@ -323,3 +351,4 @@
     }
   }
 </style>
+
