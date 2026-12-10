@@ -154,8 +154,13 @@ let filteredRecipes = $derived.by(() => {
     <ul class="recipe-list">
       <AddRecipeCard />
 
-      {#each sortedRecipes as recipe}
-        <RecipeCard recipe={recipe} canSave={list === "all"} />
+      {#each sortedRecipes as recipe(recipe._id)}
+        <RecipeCard
+          recipe={recipe}
+          canSave={list === "all"}
+          canRemove={list === "favorites"}
+          onRemoved={(id) => (backendRecipes = backendRecipes.filter((r) => r._id !== id))}
+        />
       {/each}
     </ul>
 
