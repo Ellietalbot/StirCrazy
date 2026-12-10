@@ -12,6 +12,8 @@ const tagTypes = new Set<string>([
 ]);
 const quantityTokenPattern =
   /\(|\)|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?|\.\d+/g;
+const parentheticalUnitPattern =
+  /^\s*(?:cups?|tablespoons?|tbsps?|teaspoons?|tsps?|ounces?|oz|pounds?|lbs?|grams?|g|kilograms?|kg|milliliters?|ml|liters?|l|pints?|quarts?|gallons?|pinches?|dashes?|cans?|eggs?|cloves?|slices?|packages?|pkgs?|sticks?|bunches?|heads?|large|medium|small|bags?|boxes|bottles?|jars?|pieces?|stalks?|sprigs?|leaves?|sheets?)\b/i;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -174,24 +176,36 @@ function formatQuantity(quantity: number): string {
   return rounded.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
 }
 
-function scaleIngredientAmount(amount: string, factor: number): string {
+function scaleIngredientText(
+  text: string,
+  factor: number,
+  scaleBareQuantities: boolean,
+): string {
   let parenthesisDepth = 0;
-  return amount.replace(quantityTokenPattern, (token) => {
-    if (token === "(") {
-      parenthesisDepth += 1;
-      return token;
-    }
-    if (token === ")") {
-      parenthesisDepth = Math.max(0, parenthesisDepth - 1);
-      return token;
-    }
-    if (parenthesisDepth > 0) {
-      return token;
-    }
+  return text.replace(
+    quantityTokenPattern,
+    (token: string, offset: number, source: string) => {
+      if (token === "(") {
+        parenthesisDepth += 1;
+        return token;
+      }
+      if (token === ")") {
+        parenthesisDepth = Math.max(0, parenthesisDepth - 1);
+        return token;
+      }
+      if (parenthesisDepth > 0) {
+        const followingText = source.slice(offset + token.length);
+        if (!parentheticalUnitPattern.test(followingText)) {
+          return token;
+        }
+      } else if (!scaleBareQuantities) {
+        return token;
+      }
 
-    const quantity = parseQuantity(token);
-    return quantity === null ? token : formatQuantity(quantity * factor);
-  });
+      const quantity = parseQuantity(token);
+      return quantity === null ? token : formatQuantity(quantity * factor);
+    },
+  );
 }
 
 export function scaleRecipe(recipe: Recipe, targetServings: number): Recipe {
@@ -204,7 +218,8 @@ export function scaleRecipe(recipe: Recipe, targetServings: number): Recipe {
     servings: targetServings,
     ingredients: recipe.ingredients.map((ingredient) => ({
       ...ingredient,
-      amount: scaleIngredientAmount(ingredient.amount, scaleFactor),
+      amount: scaleIngredientText(ingredient.amount, scaleFactor, true),
+      ingredient: scaleIngredientText(ingredient.ingredient, scaleFactor, false),
     })),
   };
 }
