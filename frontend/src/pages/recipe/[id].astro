@@ -1,9 +1,13 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import RecipeDetail from "../../components/RecipeDetail.svelte";
 
 export const prerender = false;
+const { id } = Astro.params;
 ---
 
 <Layout>
-  <p>Welcome to an individual recipe page.</p>
+  {id
+  ? <RecipeDetail client:load recipeId={id} />
+  : <p>Recipe ID is missing.</p>}
 </Layout>

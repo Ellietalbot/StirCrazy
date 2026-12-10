@@ -7,21 +7,21 @@
       recipes: 'Homemade Alfredo Sauce',
       description: 'Best Homemade Alfredo Sauce is rich, creamy, and packed with garlic parmesan flavor! This Alfredo Sauce is easy to make and perfect with your favorite pasta!',
       image: '/images/recipe1.jpg',
-      link: 'https://thesaltymarshmallow.com/best-homemade-alfredo-sauce/'
+      link: '/recipe/c9be78d2-68bf-49d7-9f68-09014ee70cca/'
     },
     {
       title: 'Ellie\'s Favorite',
       recipes: 'Creamy White Chicken Chili',
       description: 'This easy white chicken chili has been winning chili cook-offs for years. It is delicious! Bonus directions for slow cooker or stovetop!',
       image: '/images/recipe2.webp',
-      link: 'https://www.melskitchencafe.com/creamy-white-chili/'
+      link: "/recipe/seed-creamy-white-chicken-chili/"
     },
     {
       title: 'Emma\'s Favorite',
       recipes: 'Double Chocolate Crinkle Cookies',
       description: 'These traditional Christmas cookies are a cut above the rest because they\'re as rich and fudgy as homemade brownies. They\'re thick and soft-baked in the centers with a little extra chocolate for good measure!',
       image: '/images/recipe3.jpg',
-      link: 'https://sallysbakingaddiction.com/double-chocolate-crinkle-cookies/'
+      link: "/recipe/seed-double-chocolate-crinkle-cookies/"
     }
   ];
 
