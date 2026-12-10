@@ -12,6 +12,8 @@
   let userName: string | null = $state(null);
   let loggedIn = $derived(userName !== null);
   let logoutError = $state("");
+  let menuOpen = $state(false);
+  let mobileLogoSrc = $derived(logoSrc.replace(/[^/]+$/, "logo.PNG"));
 
   onMount(() => {
     void getCurrentUser()
@@ -22,6 +24,14 @@
         console.error("Failed to check the current login:", error);
       });
   });
+
+  function toggleMenu() {
+    menuOpen = !menuOpen;
+  }
+
+  function closeMenu() {
+    menuOpen = false;
+  }
 
   async function handleLogout() {
     logoutError = "";
@@ -36,21 +46,37 @@
 
 <header class="site-header">
   <div class="banner">
-    <a href="/"><img src={logoSrc} alt={siteName} /></a>
+    <a href="/">
+      <picture>
+        <source media="(max-width: 700px)" srcset={mobileLogoSrc} />
+        <img src={logoSrc} alt={siteName} />
+      </picture>
+    </a>
   </div>
 
   <nav aria-label="Main">
-    <ul>
-      <li><a href="/">Home</a></li>
-      <li><a href="/recipes">Recipes</a></li>
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Toggle menu"
+      aria-expanded={menuOpen}
+      aria-controls="main-menu"
+      onclick={toggleMenu}
+    >
+      {menuOpen ? "✕" : "☰"}
+    </button>
+
+    <ul id="main-menu" class="nav-links" class:open={menuOpen}>
+      <li><a href="/" onclick={closeMenu}>Home</a></li>
+      <li><a href="/recipes" onclick={closeMenu}>Recipes</a></li>
 
       {#if loggedIn}
-        <li><a href="/mycb">MyCB</a></li>
+        <li><a href="/mycb" onclick={closeMenu}>MyCB</a></li>
         <li><span class="user-name">{userName}</span></li>
         <li><button type="button" onclick={handleLogout}>Log out</button></li>
       {:else}
-        <li><a href="/login">Login</a></li>
-        <li><a href="/register">Register</a></li>
+        <li><a href="/login" onclick={closeMenu}>Login</a></li>
+        <li><a href="/register" onclick={closeMenu}>Register</a></li>
       {/if}
     </ul>
     {#if logoutError}
@@ -60,15 +86,14 @@
 </header>
 
 <style>
+  .site-header {
+    margin-top: var(--header-top-gap, 1.5rem);
+  }
 
-.site-header {
-  margin-top: var(--header-top-gap, 1.5rem);
-}
-
-.banner {
-  background: var(--color-banner, #aa422d);
-  padding: 3rem 1rem 2rem;
-}
+  .banner {
+    background: var(--color-banner, #aa422d);
+    padding: 3rem 1rem 2rem;
+  }
 
   .banner img {
     display: block;
@@ -80,15 +105,15 @@
     background: var(--color-nav, #5d3a00);
   }
 
-nav ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-evenly;
-  gap: 1rem;
-  list-style: none;
-  margin: 0;
-  padding: 0.5rem 1rem;
-}
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 1rem;
+  }
 
   nav a,
   .user-name {
@@ -124,5 +149,36 @@ nav ul {
     padding: 0.5rem 1rem;
     color: #fff;
     text-align: center;
+  }
+
+  /* hamburger button: hidden on wide screens */
+  nav .menu-toggle {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    nav .menu-toggle {
+      display: block;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    nav .menu-toggle:hover,
+    nav .menu-toggle:focus-visible {
+      text-decoration: none;
+    }
+
+    .site-header nav ul.nav-links {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 1rem;
+    }
+
+    .site-header nav ul.nav-links.open {
+      display: flex;
+    }
   }
 </style>

@@ -45,7 +45,11 @@
   });
 </script>
 
-{#if recipe}
+{#if loading}
+  <p class="recipe-status" role="status" aria-live="polite">Loading recipe...</p>
+{:else if error}
+  <p class="recipe-status" role="alert">{error}</p>
+{:else if recipe}
   <article class="recipe-detail">
     <header>
       <p class="recipe-author">By {recipe.authorName}</p>
@@ -123,9 +127,19 @@
       </ol>
     </section>
   </article>
+{:else}
+  <p class="recipe-status" role="alert">Could not load recipe.</p>
 {/if}
 
 <style>
+  .recipe-status {
+    width: min(100% - 2rem, 900px);
+    margin: 2rem auto;
+    padding: 1.5rem;
+    color: var(--color-brown);
+    text-align: center;
+  }
+
   .recipe-detail {
     width: min(100% - 2rem, 900px);
     margin: 2rem auto;
