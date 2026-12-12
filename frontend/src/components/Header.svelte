@@ -66,19 +66,25 @@
       {menuOpen ? "✕" : "☰"}
     </button>
 
-    <ul id="main-menu" class="nav-links" class:open={menuOpen}>
-      <li><a href="/" onclick={closeMenu}>Home</a></li>
-      <li><a href="/recipes" onclick={closeMenu}>Recipes</a></li>
+    <div id="main-menu" class="nav-links" class:open={menuOpen}>
+      <ul class="recipe-links">
+        <li><a href="/" onclick={closeMenu}>Home</a></li>
+        <li><a href="/recipes" onclick={closeMenu}>Recipes</a></li>
+        {#if loggedIn}
+          <li><a href="/mycb" onclick={closeMenu}>MyCB</a></li>
+        {/if}
+      </ul>
 
-      {#if loggedIn}
-        <li><a href="/mycb" onclick={closeMenu}>MyCB</a></li>
-        <li><span class="user-name">{userName}</span></li>
-        <li><button type="button" onclick={handleLogout}>Log out</button></li>
-      {:else}
-        <li><a href="/login" onclick={closeMenu}>Login</a></li>
-        <li><a href="/register" onclick={closeMenu}>Register</a></li>
-      {/if}
-    </ul>
+      <ul class="account-links">
+        {#if loggedIn}
+          <li><span class="user-name">{userName}</span></li>
+          <li><button type="button" onclick={handleLogout}>Log out</button></li>
+        {:else}
+          <li><a href="/login" onclick={closeMenu}>Login</a></li>
+          <li><a href="/register" onclick={closeMenu}>Register</a></li>
+        {/if}
+      </ul>
+    </div>
     {#if logoutError}
       <p class="auth-error" role="alert">{logoutError}</p>
     {/if}
@@ -105,14 +111,38 @@
     background: var(--color-nav, #5d3a00);
   }
 
-  nav ul {
+  nav .nav-links {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-evenly;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    padding: 0.5rem 1rem;
+  }
+
+  nav .recipe-links,
+  nav .account-links {
+    display: flex;
+    align-items: center;
     gap: 1rem;
     list-style: none;
     margin: 0;
-    padding: 0.5rem 1rem;
+    padding: 0;
+  }
+
+  nav .recipe-links {
+    flex: 1;
+    justify-content: space-evenly;
+  }
+
+  nav .account-links {
+    flex: 0 0 auto;
+    margin-left: 1rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.4);
+  }
+
+  nav li {
+    list-style: none;
   }
 
   nav a,
@@ -170,15 +200,32 @@
       text-decoration: none;
     }
 
-    .site-header nav ul.nav-links {
+    .site-header nav .nav-links {
       display: none;
       flex-direction: column;
       align-items: center;
       padding-bottom: 1rem;
     }
 
-    .site-header nav ul.nav-links.open {
+    .site-header nav .nav-links.open {
       display: flex;
+    }
+
+    .site-header nav .recipe-links,
+    .site-header nav .account-links {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .site-header nav .recipe-links {
+      flex: none;
+    }
+
+    .site-header nav .account-links {
+      margin: 0.75rem 0 0;
+      padding: 0.75rem 0 0;
+      border-left: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.4);
     }
   }
 </style>

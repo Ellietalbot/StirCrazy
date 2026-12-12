@@ -104,6 +104,8 @@
     border: 1px solid rgba(93, 58, 0, 0.12);
     box-shadow: 0 3px 10px rgba(93, 58, 0, 0.08);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
   }
 
   .recipe-card:hover {
@@ -112,7 +114,10 @@
   }
 
   .recipe-card a {
-    display: block;
+    /* display: block; */
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     color: var(--dark-grey);
     text-decoration: none;
   }
@@ -153,7 +158,7 @@
     border-radius: 20px;
     text-transform: capitalize;
   }
-      .save-button {
+    .save-button {
     display: flex;
     align-items: center;
     justify-content: center;
